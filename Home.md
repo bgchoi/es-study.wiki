@@ -47,9 +47,9 @@ curl -XPUT 'localhost:9200/bong?pretty' -d'
 }'
 
 ``````````````````
-> 기본 설정값은 아래와 같으며  위 내용은 twitter 인덱스를 3개로 나눠서 저장하며 각각 2개씩 복제본을 가지는 설정이다.
-> number_of_shards : default : 5 
-> number_of_replicas : default 
+> 기본 설정값은 아래와 같으며  위 내용은 twitter 인덱스를 3개로 나눠서 저장하며 각각 2개씩 복제본을 가지는 설정이다. <br />
+> number_of_shards : default : 5 <br />
+> number_of_replicas : default <br />
 
 처리 응답결과는 아래와 같다.
 
@@ -125,3 +125,40 @@ curl -XHEAD 'localhost:9200/bong/_open
 삭제와 유사하게 모든 인덱스를 와일드카드나 _all을 사용하여 가리키는 것을 action.destructive_requires_name을 true로 설정하여 방지할 수 있습니다. 클러스터 설정 변경 API를 통하여 처리할 수 있습니다.
 
 닫혀진 인덱스는 삭제가 되는 것이 아니기 때문에 디스크용량을 차지하는 문제점이 있습니다. 그래서 인덱스 닫기를 못하게 막고자 할 경우에는 cluster.indices.close.enable옵션을 false로 변경하면 됩니다. 기본값은 true입니다.
+
+## 4.4 인덱스 축소
+인덱스를 축소하기 위해서는 읽기전용으로 변경을 하고 모든 (주 또는 복제본) 파편이 동일한 노드에 적재되어야 합니다. 그리고 인덱스의 상태는 green으로 표시되어야 합니다.
+다음 명령을 통하여 처리가 가능합니다.
+
+```
+curl -XPUT 'localhost:9200/my_source_index/_settings?pretty' -d'
+{
+  "settings": {
+    "index.routing.allocation.require._name": "shrink_node_name", 
+    "index.blocks.write": true 
+  }
+}'
+```
+> ```index.routing.allocation.require._name```에는 적재하고자 하는 노드명을 기입하고  그리고 index.blocks.write를 true로 변경하여 인덱스 삭제와 같은 메타데이터 변경은 가능하지만 쓰기는 안되는 상태로 변경합니다. 인덱스 재구성은 약간의 시간이 소요됩니다. 
+
+인덱스 재구성시 상태 변경 확인 방법
+```
+curl -XGET 'localhost:9200/_cat/health?v&pretty'
+curl -XGET 'localhost:9200/_cat/nodes?v&pretty'
+curl -XGET 'localhost:9200/_cat/indices?v&pretty'
+```
+
+### 인덱스 축소 
+다음은 ```my_source_index```를 ```my_target_index```로 축소하는 것 입니다.
+
+```
+curl -XPOST 'localhost:9200/my_source_index/_shrink/my_target_index?pretty'
+```
+축소처리가 시작될 때 까지 대기하지 않고 클러스터에 target_index가 추가되면 즉시 결과를 반환합니다.
+
+> * 인덱스 축소는 다음 조건을 충족해야합니다. <br />
+> * 대상 인덱스가 존재하지 않습니다  <br />
+> * 원본 인덱스는 대상 인덱스보다 주파편이 많아야 합니다. <br />
+> * 원본 인덱스의 주파편 개수는 대상 인덱스의 배수여야 합니다. <br />
+> * 인덱스는 1개 파편으로 구성될 때 한계치인 2,147,483,519개의 문서를 초과하지 않습니다. <br />
+> * 축소를 처리하는 노드에는 원본 인덱스의 전체복사가 가능할 정도의 디스크 용량이 있어야합니다. <br />
