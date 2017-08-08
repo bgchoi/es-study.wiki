@@ -20,6 +20,7 @@
 
 인덱스 생성시 특정 설정을 지정하여 생성할 수 있다. 
 ``````````````````
+방법1)
 curl -XPUT 'localhost:9200/bong?pretty' -d'
 {
     "settings" : {
@@ -30,11 +31,13 @@ curl -XPUT 'localhost:9200/bong?pretty' -d'
     }
 }'
 
+방법2)
 curl -XPUT 'localhost:9200/twitter?pretty' -d'
 number_of_shards: 3
 number_of_replicas: 2
 '
 
+방법3)
 curl -XPUT 'localhost:9200/twitter?pretty' -d'
 {
     "settings" : {
