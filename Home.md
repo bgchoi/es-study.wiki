@@ -32,13 +32,13 @@ curl -XPUT 'localhost:9200/bong?pretty' -d'
 }'
 
 방법2)
-curl -XPUT 'localhost:9200/twitter?pretty' -d'
+curl -XPUT 'localhost:9200/bong?pretty' -d'
 number_of_shards: 3
 number_of_replicas: 2
 '
 
 방법3)
-curl -XPUT 'localhost:9200/twitter?pretty' -d'
+curl -XPUT 'localhost:9200/bong?pretty' -d'
 {
     "settings" : {
         "number_of_shards" : 3,
@@ -60,6 +60,8 @@ curl -XPUT 'localhost:9200/twitter?pretty' -d'
 }
 
 ``````````````````
+acknowledged는 클러스터에 인덱스 생성이 성공되었는지를 알려주며, shards_acknowledged는 타임아웃이 발생하기 전에 각각의 인덱스 파편에 대한 복사가 시작되었는지를 알려줍니다. 인덱스 생성이 성공하였어도, acknowledged나 shards_acknowledged는 false가 발생할 수 있습니다. 간단히 말해 타임아웃 전에 수행이 되었는지 여부로 생각하시면 됩니다. 만약 acknowledged가 false일 경우 언젠가는 만들어지겠지만 신규 인덱스 생성에 대한 클러스터 상태 갱신이 늦어져서 타임아웃이 발생하였다는 것 입니다. 또한 shards_acknowledged가 false일 경우에는 인덱스 생성이 정상적으로 반영이 되었어도(acknowledged=true) 필요한 파편의 복사가 시작되기 전에 타임아웃이 발생했다는 것 입니다.
+설정을 이용해서 주파편에 대해서만 기다리는 것을 다른 파편생성까지 대기할 수 있도록 변경할 수 있습니다. index.write.wait_for_active_shards를 이용하면 되며, 이후 쓰기에 관련된 모든 동작에 적용이 됩니다.
 
 생성된 인덱스를 확인해 보자 
 
@@ -82,3 +84,44 @@ green  open   blog            Le71tjn1Qwy13Iy07MtamQ   5   1          8         
 green  open   index           C8uXlmljT9i92SFgxmHSWQ   5   1          0            0      1.5kb           795b
 
 `````````````````
+
+## 4.1 인덱스 삭제 
+
+`````````````````
+curl -XDELETE 'localhost:9200/bong?pretty'
+`````````````````
+위 예제는 **bong**라는 이름을 가지는 인덱스를 삭제하는 것 입니다. 인덱스/별칭/와일드카드식을 통하여 삭제대상을 가리켜야 합니다.
+인덱스 삭제 API는 쉼표(,)를 이용하여 다수의 인덱스를 한번에 삭제하거나, _all이나 *을 사용하여 전체 인덱스를 삭제할 수 있습니다. 
+
+와일드카드나 _all을 이용하여 전체를 삭제하는 작업은 위험하므로, 클러스터 설정 변경 API를 이용하여 클러스터 설정 중 action.destructive_requires_name을 true로 변경하여 방지할 수 있습니다.
+
+## 4.2 인덱스 조회
+ 
+`````````````````
+curl -XGET 'localhost:9200/bong?pretty'
+`````````````````
+위 예제는 **bong** 라는 이름의 인덱스 정보를 조회하는 것 입니다. 삭제와 동일하게 조회할 대상을 인덱스/별칭/와일드카드식을 사용하여 지칭해야합니다.
+인덱스 조회 API 또한 1개 이상의 인덱스 또는 _all이나 *을 사용하여 전체를 조회할 수 있습니다.
+
+## 4.3 인덱스 유무 확인 
+
+`````````````````
+curl -XHEAD 'localhost:9200/bong?pretty'
+`````````````````
+HTTP 상태코드를 통하여 존재여부를 확인할 수 있습니다. **404**는 인덱스가 없다는 것이며, **200**은 존재한다는 의미입니다.
+
+## 4.4 인덱스 닫기/열기
+ 인덱스 닫기/열기 API는 인덱스를 닫고 향후에 열도록 하는 것 입니다. 닫혀진 인덱스는 클러스터에 거의 영향을 미치지 않습니다.(단, 인덱스의 메타데이터를 관리하는 것은 제외) 그리고, 모든 읽기/쓰기 명령이 제한됩니다. 닫혀진 인덱스는 열기 과정을 통하여 원래상태로 복구할 수 있습니다.
+REST API는 아래와 같습니다.
+```
+curl -XHEAD 'localhost:9200/bong/_close
+curl -XHEAD 'localhost:9200/bong/_open 
+```
+
+동시에 여러개의 인덱스를 열고 닫을 수 있습니다. 없는 인덱스를 가리켜서 처리할 경우에는 오류가 발생됩니다. 이 경우 ignore_unavailable=true 옵션을 통하여 무시할 수 있습니다.
+
+모든 인덱스를 _all 또는 *을 사용하여 한번에 열고 닫을 수 있습니다.
+
+삭제와 유사하게 모든 인덱스를 와일드카드나 _all을 사용하여 가리키는 것을 action.destructive_requires_name을 true로 설정하여 방지할 수 있습니다. 클러스터 설정 변경 API를 통하여 처리할 수 있습니다.
+
+닫혀진 인덱스는 삭제가 되는 것이 아니기 때문에 디스크용량을 차지하는 문제점이 있습니다. 그래서 인덱스 닫기를 못하게 막고자 할 경우에는 cluster.indices.close.enable옵션을 false로 변경하면 됩니다. 기본값은 true입니다.
