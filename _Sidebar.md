@@ -1,3 +1,22 @@
+* 개념
+* 설치하기 
+* 클러스터 이해 
+  * 클러스터 상태 
+  * 인덱스 관리 
+  * 인덱스 생성
+  * 인덱스 색인/쿼리
+  * 인덱스 삭제 
 
-### [4. 데이터 관리](https://github.com/bgchoi/es-study/wiki/4.-index)
-### [5. 매핑 관리](https://github.com/bgchoi/es-study/wiki/5.-mapping)
+* 데이터 수정 
+  * 문서 수정
+  * 문서 삭제 
+  * 문서 배치 처리 
+
+* 데이터 조회 
+  * 검색 
+  * 필터링
+  * 집계 
+
+* 인덱스 API 이해 
+  * [인덱스관리](https://github.com/bgchoi/es-study/wiki/4.-index)
+  * [매핑 관리](https://github.com/bgchoi/es-study/wiki/5.-mapping)
