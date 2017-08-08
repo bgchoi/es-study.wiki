@@ -126,7 +126,7 @@ curl -XHEAD 'localhost:9200/bong/_open
 
 닫혀진 인덱스는 삭제가 되는 것이 아니기 때문에 디스크용량을 차지하는 문제점이 있습니다. 그래서 인덱스 닫기를 못하게 막고자 할 경우에는 cluster.indices.close.enable옵션을 false로 변경하면 됩니다. 기본값은 true입니다.
 
-## 4.4 인덱스 축소
+## 4.5 인덱스 축소
 인덱스를 축소하기 위해서는 읽기전용으로 변경을 하고 모든 (주 또는 복제본) 파편이 동일한 노드에 적재되어야 합니다. 그리고 인덱스의 상태는 green으로 표시되어야 합니다.
 다음 명령을 통하여 처리가 가능합니다.
 
@@ -156,9 +156,80 @@ curl -XPOST 'localhost:9200/my_source_index/_shrink/my_target_index?pretty'
 ```
 축소처리가 시작될 때 까지 대기하지 않고 클러스터에 target_index가 추가되면 즉시 결과를 반환합니다.
 
-> * 인덱스 축소는 다음 조건을 충족해야합니다. <br />
+인덱스 축소는 다음 조건을 충족해야합니다. 
 > * 대상 인덱스가 존재하지 않습니다  <br />
 > * 원본 인덱스는 대상 인덱스보다 주파편이 많아야 합니다. <br />
 > * 원본 인덱스의 주파편 개수는 대상 인덱스의 배수여야 합니다. <br />
 > * 인덱스는 1개 파편으로 구성될 때 한계치인 2,147,483,519개의 문서를 초과하지 않습니다. <br />
 > * 축소를 처리하는 노드에는 원본 인덱스의 전체복사가 가능할 정도의 디스크 용량이 있어야합니다. <br />
+
+
+```_shrink``` 인덱스 API는 인덱스 생성API와 유사합니다. 동일하게 settings, aliases 옵션을 제공합니다.
+
+``` 
+curl -XPOST 'localhost:9200/my_source_index/_shrink/my_target_index?pretty' -d'
+{
+  "settings": {
+    "index.number_of_replicas": 1,
+    "index.number_of_shards": 1, 
+    "index.codec": "best_compression" 
+  },
+  "aliases": {
+    "my_search_indices": {}
+  }
+}'
+```
+> index.number_of_shards 항목은 원본 인덱스의 약수가 되어야 합니다. <br />
+> bset_compression 옵션은 추후 강제 병합와 같은 인덱스의 신규 쓰기가 발생할 때 적용됩니다. <br />
+> 매핑정보는 _shrink 요청에 포함되지 않습니다. 그리고 모든 index.analysis.*와 index.similarity.*는 기존 원본 인덱스의 설정을 따라갑니다. <br />
+
+### 인덱스 축소 처리 모니터링 
+축소 처리과정은 cat 복구 API를 통해 추적하거나, 클러스터 상태확인 API의 wait_for_status를 yellow로 설정하여 모든 주 파편이 적재될 때까지 대기할 수 있습니다.
+
+_shrink API는 다른 파편이 적재되기도 전에 대상 인덱스의 정보가 클러스터에 등록되면 결과를 반환합니다. 이 시점에는 모든 파편의 상태는 unassigned가 됩니다. 여러가지 이유로 인하여 대상 인덱스가 축소할 노드에 적재되지 않는 경우 주파편은 적재될 때 까지 unassigned 상태로 남아있을 것 입니다.
+
+주파편이 적재되면, 상태는 initializing으로 변경이 되고, 축소 처리를 시작합니다. 축소 처리가 끝나면 파편의 상태는 active로 변경됩니다. 이 시점이 되면 Elasticsearch는 다른 복제본 적재를 시작하고 주파편을 다른 노드에 재분배할 지 결정합니다.
+
+> 인덱스 축소 명령은 축소된 인덱스를 새로 생성하기 때문에, 인덱스 생성시 파편활성화 대기 설정을 따라갑니다.
+
+## 4.6 인덱스 롤오버 
+인덱스 롤오버 API는 기존에 존재하는 인덱스가 너무 크거나 오래되었을 경우 신규 인덱스인 별칭으로 보관하는 것 입니다.
+
+API는 1개의 별칭과 다수의 conditions로 처리합니다. 별칭은 필히 1개의 인덱스만 지칭해야합니다. 인덱스가 특정 조건에 만족하면 새로운 인덱스를 생성하고 별칭을 신규인덱스로 연결합니다.
+
+```
+curl -XPUT 'localhost:9200/logs-000001 ?pretty' -d'
+{
+  "aliases": {
+    "logs_write": {}
+  }
+}'
+# Add > 1000 documents to logs-000001
+curl -XPOST 'localhost:9200/logs_write/_rollover ?pretty' -d'
+{
+  "conditions": {
+    "max_age":   "7d",
+    "max_docs":  1000
+  }
+}'
+```
+> logs_write라는 별칭을 가지는 logs-000001이라는 인덱스를 생성합니다. <br />
+logs_write가 가리키는 인덱스가 생성된지 7일이 넘고, 1000개 이상의 문서를 가지고 있으면 logs-000002라는 인덱스를 생성하고 logs_write는 logs-000002를 가리키도록 변경합니다. <br />
+
+처리 결과 
+````
+{
+  "acknowledged": true,
+  "shards_acknowledged": true,
+  "old_index": "logs-000001",
+  "new_index": "logs-000002",
+  "rolled_over": true, 
+  "dry_run": false, 
+  "conditions": { 
+    "[max_age: 7d]": false,
+    "[max_docs: 1000]": true
+  }
+}
+
+````
+> rolled_over 인덱스가 롤오버 되었는지 여부 dry_run 롤오버가 드라이런인지 여부 conditions 각각의 조건에 대한 결과
