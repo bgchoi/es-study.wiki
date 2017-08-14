@@ -13,7 +13,7 @@
   * 문서 배치 처리 
 
 * 데이터 조회 
-  * 검색 
+  * [검색](https://github.com/bgchoi/es-study/wiki/api-search)
   * 필터링
   * 집계 
 
