@@ -60,5 +60,5 @@ http://localhost:9200/box/news/_search?q=*&sort=seq&pretty
 > - hits.total - 검색조건에 일치하는 문서의 개수 <br />
 > - hits.hits - 실제 검색된 문서 목록 (기본값은 최초 10개 문서) <br /> 
 > - sort - 결과의 정렬 속성(없을 경우 score 항목을 사용) <br />
-> - _score - 이 정보를 기반으로 정력의 기준이 됩니다. <br />
+> - _score - 검색 질의에 얼마나 조건에 맞는지에 대한 수치입니다(높을수록 정확함) <br />
 
