@@ -15,7 +15,7 @@
 * 데이터 조회 
   * [검색](https://github.com/bgchoi/es-study/wiki/api-search)
   * [필터링](https://github.com/bgchoi/es-study/wiki/api-filter)
-  * 집계 
+  * [집계](https://github.com/bgchoi/es-study/wiki/api-aggregation) 
 
 * 인덱스 API 이해 
   * [인덱스관리](https://github.com/bgchoi/es-study/wiki/4.-index)
