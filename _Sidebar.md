@@ -1,8 +1,8 @@
 * 개념
 * 설치하기 
 * 클러스터 이해 
-  * 클러스터 상태 
-  * 인덱스 관리 
+  * [클러스터 상태](https://github.com/bgchoi/es-study/wiki/Cluster-Status)
+  * [인덱스 관리](https://github.com/bgchoi/es-study/wiki/index-list)
   * 인덱스 생성
   * 인덱스 색인/쿼리
   * 인덱스 삭제 
