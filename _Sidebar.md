@@ -4,7 +4,7 @@
   * [클러스터 상태](https://github.com/bgchoi/es-study/wiki/Cluster-Status)
   * [인덱스 관리](https://github.com/bgchoi/es-study/wiki/index-list)
   * [인덱스 생성](https://github.com/bgchoi/es-study/wiki/create-index)
-  * 인덱스 색인/쿼리
+  * [인덱스 색인/쿼리](https://github.com/bgchoi/es-study/wiki/index_document)
   * 인덱스 삭제 
 
 * 데이터 수정 
