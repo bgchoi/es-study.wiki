@@ -1,6 +1,6 @@
 ## 인덱스 색인
 
-bong이라는 인덱스의 type이 city인 문서를 저장 해보도록 하겠습니다.
+bong이라는 인덱스의 type이 city인 문서를 저장 해보자 예) ${INDEX}/${TYPE}/${DocumentID}
 ```
 curl -XPUT 'localhost:9200/bong/city/1?pretty&pretty' -d'
 {
@@ -27,7 +27,7 @@ curl -XPUT 'localhost:9200/bong/city/1?pretty&pretty' -d'
 <br />
 <br />
 
-문서 생성전 index를 생성해야 하는 강제는 없습니다. 아래는 생성과 동시에 문서를 저장하는 예입니다.
+문서 생성전 index를 꼭 생성해야 하는 강제성은 없습니다. 인덱스가 없다면 생성과 동시에 문서를 생성합니다.
 ```
 localhost:9200/bong/addr/1?pretty&pretty
 ```
@@ -67,4 +67,4 @@ curl -XGET 'http://localhost:9200/bong/addr/1?pretty&pretty'
   }
 }
 ```
-내용에서 found는 검색 유무 이며 _source가 검색된 문서의 json 데이터 결과 값입니다.
+found는 검색 유무 이며 _source가 검색된 문서의 json 데이터 결과 값입니다.
