@@ -1,6 +1,7 @@
 ## 인덱스 색인
 
-bong이라는 인덱스의 type이 city인 문서를 저장 해보자 예) ${INDEX}/${TYPE}/${DocumentID}
+bong이라는 인덱스의 type이 city인 문서를 저장 해보자 <br/>
+_예) ${INDEX}/${TYPE}/${DocumentID}_
 ```
 curl -XPUT 'localhost:9200/bong/city/1?pretty&pretty' -d'
 {
