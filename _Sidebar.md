@@ -20,3 +20,8 @@
 * 인덱스 API 이해 
   * [인덱스관리](https://github.com/bgchoi/es-study/wiki/4.-index)
   * [매핑 관리](https://github.com/bgchoi/es-study/wiki/5.-mapping)
+
+* 라우팅의 이해 
+  * [인덱스 생성]()
+  * [데이터 저장]()
+  * [데이터 조회]()
