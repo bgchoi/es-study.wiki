@@ -1,4 +1,6 @@
-## 인덱스 생성시 라우팅 설정 추가
+색인 시 특정 shard로 색인을 하여 검색시 지정된 shard로 검색을 할수 있도록 하는 기능으로 <br/>
+검색 시 지정한 path 를 query 에 주어 분산된 indices 를 모두 검색 하지 않고 지정된 indices 만 검색하므로 속도가 향상된다.<br />
+```(단 routing field 는 store yes, index not_analyzed 로 설정 되어야 함)```
 
 * 라우팅 설정 정보가 추가된 인덱스 생성하기
 
