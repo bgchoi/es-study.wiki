@@ -23,5 +23,5 @@
 
 * 라우팅의 이해 
   * [인덱스 생성](https://github.com/bgchoi/es-study/wiki/routing_create_index)
-  * [데이터 저장](https://github.com/bgchoi/es-study/wiki/routing_save)
+  * [데이터 저장](https://github.com/bgchoi/es-study/wiki/routing_save_data)
   * [데이터 조회](https://github.com/bgchoi/es-study/wiki/routing_retrive)
