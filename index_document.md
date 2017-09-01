@@ -1,5 +1,17 @@
 ## 인덱스 색인
 
+* 클러스터 환경에서의 문서 생성 및 삭제 플로우 
+<!--- <kbd> ![문서 생성&삭제 ](https://github.com/bgchoi/es-study/blob/master/images/update_delete.png) </kbd> 
+--->
+![문서 생성&삭제 ](https://github.com/bgchoi/es-study/blob/master/images/update_delete.png)
+
+> 1. 클라이언트에서 node 1에게 document에 대한 생성/인덱싱/삭제 요청을 한다 <br />
+> 2. node 1(requesting node)은 document의 _id 값으로 라우팅을 계산하여 shard 0에 대한 document임을 인식한 후, primary shard 0가 위치한 node 3으로 요청을 포워드한다. <br />
+> 3. node 3에서 primary shard에 대한 처리가 끝나면, replica가 위치한 node 1과 node 2로 새로운 document와 함께 reindex 요청을 동시에 포워드한다. <br />
+> 4. 모든 replica에서 처리 success 응답을 node 3으로 보내면, node 3은 requesting node(node 1)로 success 응답을 보낸다. <br />
+> 5. node 1은 클라이언트에게 success 응답을 보낸다 <br />
+
+
 bong이라는 인덱스의 type이 city인 문서를 저장 해보자 <br/>
 _예) ${INDEX}/${TYPE}/${DocumentID}_
 ```
