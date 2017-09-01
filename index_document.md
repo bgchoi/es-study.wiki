@@ -11,8 +11,9 @@
 > 4. 모든 replica에서 처리 success 응답을 node 3으로 보내면, node 3은 requesting node(node 1)로 success 응답을 보낸다. <br />
 > 5. node 1은 클라이언트에게 success 응답을 보낸다 <br />
 
-
+<br /> <br />
 bong이라는 인덱스의 type이 city인 문서를 저장 해보자 <br/>
+
 _예) ${INDEX}/${TYPE}/${DocumentID}_
 ```
 curl -XPUT 'localhost:9200/bong/city/1?pretty&pretty' -d'
